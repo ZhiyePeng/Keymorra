@@ -1,0 +1,300 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <meta name="theme-color" content="#F6FBF9">
+  <title>API 密钥 · Keymorra</title>
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="alternate icon" href="/favicon.ico" sizes="any">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <link rel="manifest" href="/site.webmanifest">
+  <script src="/theme.js"></script>
+  <script src="/qrcode.js"></script>
+  <link rel="stylesheet" href="/app.css">
+  <script src="/app.js" defer></script>
+</head>
+<body>
+  <a class="skip-link" href="#mainContent">跳到主要内容</a>
+  <div id="loadingScreen" class="loading-screen" aria-live="polite">
+    <span class="brand-mark small" aria-hidden="true">
+      <svg viewBox="0 0 32 32"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 4 26 9.5v12L16 27 6 21.5v-12L16 4Z"/><path d="m6 9.5 10 5.5 10-5.5M16 15v12"/></g><circle cx="21" cy="17.3" r="1.7" fill="currentColor"/><path d="M20.2 18.4h1.6v3.2h-1.6Z" fill="currentColor"/></svg>
+    </span>
+    <span>正在打开Keymorra</span>
+  </div>
+
+  <main id="authScreen" class="auth-screen" hidden>
+    <header class="auth-topbar">
+      <div class="auth-lockup">
+        <h1>Keymorra</h1>
+      </div>
+    </header>
+
+    <section class="auth-panel">
+      <div class="auth-card">
+      <form id="setupForm" class="auth-form" hidden autocomplete="off">
+        <h2>建立本机账号</h2>
+        <p class="muted">以后每次打开只需输入这个密码。密码不会被保存为明文。</p>
+        <label for="setupUsername">账号名称</label>
+        <input id="setupUsername" name="username" type="text" maxlength="32" autocomplete="username" required>
+        <label for="setupPassword">密码</label>
+        <input id="setupPassword" name="password" type="password" minlength="10" maxlength="128" autocomplete="new-password" required>
+        <label for="setupConfirm">再次输入密码</label>
+        <input id="setupConfirm" name="confirm" type="password" minlength="10" maxlength="128" autocomplete="new-password" required>
+        <p class="field-note">至少 10 个字符。</p>
+        <p id="setupError" class="form-error" role="alert" hidden></p>
+        <button class="button primary wide" type="submit">完成设置并进入</button>
+      </form>
+
+      <form id="loginForm" class="auth-form" hidden autocomplete="off">
+        <h2>输入密码</h2>
+        <p class="muted">验证通过后，本轮使用在 30 分钟无操作后自动失效。</p>
+        <label for="loginPassword">密码</label>
+        <input id="loginPassword" name="password" type="password" maxlength="128" autocomplete="current-password" required autofocus>
+        <p id="loginError" class="form-error" role="alert" hidden></p>
+        <button class="button primary wide" type="submit">进入Keymorra</button>
+      </form>
+      </div>
+    </section>
+  </main>
+
+  <div id="appShell" class="app-shell" hidden>
+    <aside class="sidebar">
+      <div class="side-brand">
+        <span class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 32 32"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 4 26 9.5v12L16 27 6 21.5v-12L16 4Z"/><path d="m6 9.5 10 5.5 10-5.5M16 15v12"/></g><circle cx="21" cy="17.3" r="1.7" fill="currentColor"/><path d="M20.2 18.4h1.6v3.2h-1.6Z" fill="currentColor"/></svg>
+        </span>
+        <span class="rail-product">Keymorra</span>
+        <button id="railAvatarButton" class="rail-avatar" type="button" aria-label="打开账号与安全">
+          <img id="railAvatarImage" alt="" hidden>
+          <svg id="railAvatarFallback" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg>
+        </button>
+        <span id="railAccountName" class="rail-name">当前账号</span>
+      </div>
+      <nav class="side-nav" aria-label="主要导航">
+        <button type="button" class="nav-item active" data-view="keys"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 10V8a5 5 0 0 1 10 0v2m-9 0h8a2 2 0 0 1 2 2v6H6v-6a2 2 0 0 1 2-2Z"/></svg>API 密钥</button>
+        <button type="button" class="nav-item" data-view="import"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M7 7V5h10v2m-9 4v6m4-6v6m4-6v6M6 7l1 12h10l1-12"/></svg>同步本机</button>
+        <button type="button" class="nav-item" data-view="backups"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12a8 8 0 1 0 2.3-5.7L4 8.6M4 4v4.6h4.6M12 8v4l3 2"/></svg>备份</button>
+        <button type="button" class="nav-item" data-view="security"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 5 6v5c0 4.4 2.8 7.8 7 10 4.2-2.2 7-5.6 7-10V6l-7-3Zm-3 9 2 2 4-5"/></svg>账号与安全</button>
+        <button type="button" class="nav-item" data-view="docs"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h11a2 2 0 0 1 2 2v14H7a2 2 0 0 1-2-2V4Zm2 0v12h11M9 8h6m-6 3h6"/></svg>说明</button>
+      </nav>
+      <div class="side-foot">
+        <div class="rail-action">
+          <button id="themeToggle" class="theme-toggle" type="button" aria-label="切换深色模式" title="切换深色模式">
+            <svg class="moon-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 15.2A8.5 8.5 0 0 1 8.8 4 8.5 8.5 0 1 0 20 15.2Z"/></svg>
+            <svg class="sun-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.9 4.9l1.4 1.4m11.4 11.4 1.4 1.4M2 12h2m16 0h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>
+          </button><span>深色模式</span>
+        </div>
+        <div class="rail-action">
+          <button id="logoutButton" class="theme-toggle" type="button" aria-label="锁定并退出" title="锁定并退出">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="10" width="14" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg>
+          </button><span>锁定退出</span>
+        </div>
+      </div>
+    </aside>
+
+    <main id="mainContent" class="content" tabindex="-1">
+      <section id="view-keys" class="view">
+        <div class="keys-layout">
+          <aside class="vault-summary" aria-label="保险库概览">
+            <header class="summary-head"><h1>本机保险库</h1></header>
+            <div class="metric-grid">
+              <article class="metric-card"><span class="metric-label">已保存密钥</span><strong id="metricEntries">0</strong></article>
+              <article class="metric-card"><span class="metric-label">服务来源</span><strong id="metricProviders">0</strong></article>
+              <article class="metric-card"><span class="metric-label">本机边界</span><strong>127.0.0.1</strong></article>
+              <article class="metric-card"><span class="metric-label">数据保护</span><strong class="metric-status">已启用</strong></article>
+            </div>
+          </aside>
+          <div class="vault-workspace">
+            <header class="page-head">
+              <div><h2>API 密钥</h2></div>
+              <button id="addEntryButton" class="button primary" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>添加密钥</button>
+            </header>
+            <div class="toolbar">
+              <label class="search-box"><span>搜索</span><input id="entrySearch" type="search" placeholder="名称、服务或来源"></label>
+              <label class="filter-box"><span>服务</span><select id="providerFilter"><option value="">全部</option></select></label>
+              <span id="entryCount" class="count-label"></span>
+            </div>
+            <div class="table-frame">
+              <table class="data-table">
+                <thead><tr><th>名称</th><th>服务</th><th>密钥</th><th>来源</th><th>更新时间</th><th class="action-col">操作</th></tr></thead>
+                <tbody id="entriesBody"></tbody>
+              </table>
+              <div id="entriesEmpty" class="empty-state" hidden>
+                <strong>暂无密钥</strong>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section id="view-import" class="view" hidden>
+        <header class="page-head">
+          <div><h1>扫描现有密钥</h1></div>
+          <button id="scanButton" class="button primary" type="button">扫描并导入</button>
+        </header>
+        <div class="rule"></div>
+        <div class="scan-layout">
+          <article class="plain-panel summary-panel">
+            <h2>扫描结果</h2>
+            <dl class="facts">
+              <div><dt>上次扫描</dt><dd id="lastScanTime">尚未扫描</dd></div>
+              <div><dt>发现候选</dt><dd id="lastScanFound">0</dd></div>
+              <div><dt>新增入库</dt><dd id="lastScanImported">0</dd></div>
+            </dl>
+            <p id="scanMessage" class="scan-message" aria-live="polite"></p>
+          </article>
+        </div>
+      </section>
+
+      <section id="view-backups" class="view" hidden>
+        <header class="page-head">
+          <div><h1>备份</h1></div>
+          <button id="backupButton" class="button primary" type="button">立即备份</button>
+        </header>
+        <div class="rule"></div>
+        <section class="backup-manager" aria-label="备份目录与导入">
+          <div class="backup-path-field">
+            <label for="backupDirectory">备份文件夹</label>
+            <div class="backup-path-actions">
+              <input id="backupDirectory" type="text" spellcheck="false" aria-describedby="backupDirectoryNote">
+              <button id="saveBackupDirectory" class="button primary small" type="button">应用目录</button>
+              <button id="defaultBackupDirectory" class="button quiet small" type="button">恢复默认</button>
+            </div>
+            <p id="backupDirectoryNote" class="field-note">更改目录时，现有备份会复制到新目录，旧目录中的文件会保留。</p>
+          </div>
+          <div class="backup-import-area">
+            <button id="importBackupButton" class="button secondary" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 16V4m-4 4 4-4 4 4M5 20h14"/></svg>导入外部备份</button>
+            <input id="importBackupFile" type="file" accept=".avlt" hidden>
+          </div>
+          <div class="backup-batch-area">
+            <span id="selectedBackupCount">未选择备份</span>
+            <button id="deleteSelectedBackups" class="button danger-button small" type="button" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3m3 0-1 13H7L6 7m4 4v5m4-5v5"/></svg>删除选中</button>
+          </div>
+          <p id="backupConfigMessage" class="form-error" hidden role="alert"></p>
+        </section>
+        <div class="table-frame">
+          <table class="data-table backups-table">
+            <thead><tr><th><input id="selectAllBackups" class="backup-checkbox" type="checkbox" aria-label="全选备份"></th><th>时间</th><th>类型</th><th>大小</th><th>状态</th><th class="action-col">操作</th></tr></thead>
+            <tbody id="backupsBody"></tbody>
+          </table>
+          <div id="backupsEmpty" class="empty-state" hidden><strong>暂时没有备份</strong><p>修改密钥、手动备份或完成每日任务后会显示在这里。</p></div>
+        </div>
+      </section>
+
+      <section id="view-security" class="view" hidden>
+        <header class="page-head">
+          <div><h1>账号与安全</h1></div>
+        </header>
+        <div class="rule"></div>
+        <div class="security-grid">
+          <article class="plain-panel profile-panel">
+            <h2>个人资料</h2>
+            <div class="profile-editor">
+              <div class="avatar-large">
+                <img id="profileAvatarImage" alt="当前头像" hidden>
+                <svg id="profileAvatarFallback" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg>
+              </div>
+              <form id="usernameForm" class="profile-form" autocomplete="off">
+                <label for="accountUsername">用户名</label>
+                <div class="inline-field"><input id="accountUsername" maxlength="32" required><button class="button primary small" type="submit">保存</button></div>
+              </form>
+            </div>
+            <div class="profile-actions">
+              <button id="avatarUploadButton" class="button secondary" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 16V4m-4 4 4-4 4 4M5 20h14"/></svg>上传头像</button>
+              <button id="avatarResetButton" class="button quiet" type="button">恢复默认</button>
+              <input id="avatarFile" type="file" accept="image/png,image/jpeg,image/webp" hidden>
+            </div>
+            <p id="profileMessage" class="form-error" hidden role="alert"></p>
+          </article>
+          <article class="plain-panel">
+            <h2>修改密码</h2>
+            <form id="passwordForm" class="stack-form" autocomplete="off">
+              <label for="currentPassword">当前密码</label>
+              <input id="currentPassword" type="password" autocomplete="current-password" required>
+              <label for="newPassword">新密码</label>
+              <input id="newPassword" type="password" minlength="10" maxlength="128" autocomplete="new-password" required>
+              <label for="confirmNewPassword">再次输入新密码</label>
+              <input id="confirmNewPassword" type="password" minlength="10" maxlength="128" autocomplete="new-password" required>
+              <p id="passwordError" class="form-error" hidden role="alert"></p>
+              <div><button class="button secondary" type="submit">更新密码</button></div>
+            </form>
+          </article>
+          <article class="plain-panel">
+            <h2>运行方式</h2>
+            <dl class="facts spacious">
+              <div><dt>网页地址</dt><dd>http://127.0.0.1:<span id="portLabel">47821</span></dd></div>
+              <div><dt>网络范围</dt><dd>仅本机回环地址</dd></div>
+              <div><dt>数据保护</dt><dd>Windows 当前用户加密</dd></div>
+              <div><dt>密码存储</dt><dd>PBKDF2-SHA256 哈希</dd></div>
+              <div><dt>本地数据</dt><dd>%LOCALAPPDATA%\Keymorra\data</dd></div>
+            </dl>
+          </article>
+        </div>
+      </section>
+
+      <section id="view-docs" class="view" hidden>
+        <header class="page-head"><div><h1>使用说明</h1></div></header>
+        <div class="rule"></div>
+        <div class="docs-grid">
+          <article class="docs-card"><h2>密钥管理</h2><p>支持密钥新增、查看、复制、二维码分享、编辑和删除。列表可搜索、按服务筛选，并以统一图标按钮完成操作。</p></article>
+          <article class="docs-card"><h2>本机同步</h2><p>扫描用户与系统环境变量、环境文件及常见配置目录。示例、模板、依赖目录和重复密钥会跳过，原配置不会被修改。</p></article>
+          <article class="docs-card"><h2>二维码同步</h2><p>点击密钥旁的二维码按钮后，手机与电脑连接同一局域网即可扫码。二维码只包含 5 分钟随机令牌，首次读取密钥后立即失效；手机页面显示名称、服务、备注和复制按钮，不修改电脑保险库。</p></article>
+          <article class="docs-card"><h2>备份与恢复</h2><p>每次修改前自动备份，每天生成每日备份，支持手动备份、下载和恢复。主数据损坏时会自动回退到最近可用备份。</p></article>
+          <article class="docs-card"><h2>账户个人资料</h2><p>支持首次账号设置、密码登录、密码修改、用户名修改、头像上传和恢复默认头像。头像与用户名保存在加密保险库内。</p></article>
+          <article class="docs-card"><h2>外观与操作</h2><p>支持浅色与高对比度深色模式、HarmonyOS Sans 字体、94px 桌面轨道、移动端底部导航和完整响应式布局。</p></article>
+          <article class="docs-card"><h2>运行与安全</h2><p>主服务仅监听 127.0.0.1，数据使用当前 Windows 用户加密，登录后自动启动并带异常重试。数据复制到其他电脑或账号后不能解密。</p></article>
+          <article class="docs-card"><h2>二维码边界</h2><p>临时分享端口为 47824，防火墙仅允许 Keymorra.exe 从本地子网访问。令牌过期或首次读取后立即失效。</p></article>
+          <article class="docs-card"><h2>单文件离线版</h2><p>离线 HTML 使用密码派生 AES-GCM 密钥，资源全部本地提供；数据只保存在当前浏览器，不能扫描本机环境变量。</p></article>
+        </div>
+      </section>
+
+      <a class="arrebol-credit" href="https://github.com/ZhiyePeng" target="_blank" rel="noopener noreferrer" aria-label="Open ZhiyePeng's GitHub profile">
+        <img src="/arrebol-wordmark-orange.svg" alt="Arrebol">
+        <span>Crafted with care, refined through many iterations. v2.0.0</span>
+      </a>
+    </main>
+  </div>
+
+  <dialog id="entryDialog" class="dialog" aria-labelledby="entryDialogTitle">
+    <form id="entryForm" method="dialog" class="dialog-form" autocomplete="off">
+      <div class="dialog-head"><div><h2 id="entryDialogTitle">添加密钥</h2></div><button class="icon-button" type="button" data-close-dialog="entryDialog" aria-label="关闭"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
+      <input id="entryId" type="hidden">
+      <label for="entryName">名称</label>
+      <input id="entryName" type="text" maxlength="80" required placeholder="例如：默认项目">
+      <label for="entryProvider">服务</label>
+      <input id="entryProvider" type="text" list="providerList" maxlength="40" required placeholder="例如：OpenAI">
+      <datalist id="providerList">
+        <option value="OpenAI"><option value="Anthropic"><option value="DeepSeek"><option value="Google AI"><option value="通义千问"><option value="OpenRouter"><option value="GitHub"><option value="Hugging Face"><option value="其他">
+      </datalist>
+      <label for="entryKey">密钥</label>
+      <div class="secret-input"><input id="entryKey" type="password" maxlength="4096" autocomplete="off" required><button id="toggleEntryKey" class="button quiet small" type="button">显示</button></div>
+      <p id="entryKeyNote" class="field-note" hidden>留空会保留现有密钥。</p>
+      <label for="entryNotes">备注（可选）</label>
+      <textarea id="entryNotes" rows="3" maxlength="500" placeholder="用途、项目或额度说明"></textarea>
+      <p id="entryError" class="form-error" hidden role="alert"></p>
+      <div class="dialog-actions"><button class="button quiet" type="button" data-close-dialog="entryDialog">取消</button><button class="button primary" type="submit">保存</button></div>
+    </form>
+  </dialog>
+
+  <dialog id="confirmDialog" class="dialog small-dialog" aria-labelledby="confirmTitle">
+    <form method="dialog" class="dialog-form">
+      <div class="dialog-head"><h2 id="confirmTitle">确认操作</h2></div>
+      <p id="confirmMessage" class="confirm-message"></p>
+      <div class="dialog-actions"><button id="confirmCancel" class="button quiet" type="button">取消</button><button id="confirmAction" class="button danger-button" type="button">确认</button></div>
+    </form>
+  </dialog>
+
+  <dialog id="qrDialog" class="dialog qr-dialog" aria-labelledby="qrTitle">
+    <div class="dialog-form">
+      <div class="dialog-head"><div><h2 id="qrTitle">手机扫码复制</h2><p id="qrSubtitle" class="qr-subtitle"></p></div><button class="icon-button" type="button" data-close-dialog="qrDialog" aria-label="关闭"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
+      <div id="qrCanvas" class="qr-canvas" aria-label="二维码"></div>
+      <p id="qrExpiry" class="qr-expiry"></p>
+      <p id="qrError" class="form-error" hidden role="alert"></p>
+    </div>
+  </dialog>
+
+  <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+</body>
+</html>

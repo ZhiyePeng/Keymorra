@@ -1,0 +1,22 @@
+{
+  "product": "Keymorra",
+  "author": "ZhiyePeng",
+  "releases": [
+    {
+      "product": "Keymorra Desktop",
+      "version": "1.0.2",
+      "platform": "windows",
+      "file": "windows/KeymorraDesktop-1.0.2.exe",
+      "size": 16624640,
+      "sha256": "78d0f785157c3434d9bbe7133c2a28d4cb0d2703b7acafd4cf104fbe25b29883"
+    },
+    {
+      "product": "Keymorra Web",
+      "version": "2.0.0",
+      "platform": "web-single-file",
+      "file": "web/Keymorra-Web-2.0.0.html",
+      "size": 11069286,
+      "sha256": "0edd53e24709fa0bcdbab766ea2fb3557ec897bdd53b6dbaf731c52e6dc455fb"
+    }
+  ]
+}

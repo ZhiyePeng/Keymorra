@@ -1,0 +1,19 @@
+# Local runtime data
+data/
+backups/
+*.avlt
+*.log
+install.config
+version.txt
+
+# Build and editor output
+.vs/
+.vscode/
+bin/
+obj/
+build/
+smoke-*/
+ui-test-*/
+test-data-*/
+*.tmp
+*.bak

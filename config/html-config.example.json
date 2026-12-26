@@ -1,0 +1,8 @@
+{
+  "$schema": "./html-config.schema.json",
+  "defaultTheme": "system",
+  "autoLockMinutes": 30,
+  "authorName": "ZhiyePeng",
+  "authorUrl": "https://github.com/ZhiyePeng",
+  "creditText": "Crafted with care, refined through many iterations. v2.0.0"
+}

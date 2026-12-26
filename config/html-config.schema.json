@@ -1,0 +1,51 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/ZhiyePeng/Keymorra/blob/main/config/html-config.schema.json",
+  "title": "Keymorra standalone HTML build configuration",
+  "description": "Build-time defaults for the offline single-file HTML. This file never contains API keys.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "defaultTheme",
+    "autoLockMinutes",
+    "authorName",
+    "authorUrl",
+    "creditText"
+  ],
+  "properties": {
+    "$schema": {
+      "type": "string"
+    },
+    "defaultTheme": {
+      "type": "string",
+      "enum": ["system", "light", "dark"],
+      "description": "Initial theme before an explicit query parameter or saved browser preference."
+    },
+    "autoLockMinutes": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 1440,
+      "description": "Minutes of inactivity before the unlocked vault is cleared from memory."
+    },
+    "authorName": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 80,
+      "pattern": "^[^<>\\r\\n]+$",
+      "description": "Name used in the accessible label of the author link."
+    },
+    "authorUrl": {
+      "type": "string",
+      "pattern": "^https://[^\\s<>\"']+$",
+      "maxLength": 500,
+      "description": "HTTPS URL opened by the product signature."
+    },
+    "creditText": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 120,
+      "pattern": "^[^<>\\r\\n]+$",
+      "description": "Visible one-line product signature text."
+    }
+  }
+}
